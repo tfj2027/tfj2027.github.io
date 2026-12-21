@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Wi-Fi off">
+  <rect width="64" height="64" fill="#0b0d10"/>
+  <g fill="none" stroke="#f4f2ec" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M7 24C20 11 44 11 57 24"/>
+    <path d="M17 34.5C25.5 26.5 38.5 26.5 47 34.5"/>
+    <path d="M26 44C29.5 40.7 34.5 40.7 38 44"/>
+  </g>
+  <rect x="29" y="50" width="6" height="6" fill="#f4f2ec"/>
+  <path d="M10 8L54 58" fill="none" stroke="#0b0d10" stroke-width="11" stroke-linecap="square"/>
+  <path d="M10 8L54 58" fill="none" stroke="#f4f2ec" stroke-width="6" stroke-linecap="square"/>
+</svg>
