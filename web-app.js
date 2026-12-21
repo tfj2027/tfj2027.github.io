@@ -733,7 +733,6 @@
       viewport: elements.gameViewport,
       panel: elements.gamePanel,
       invincible: false,
-      idleTitle: '开始奔跑',
       ui: {
         hiScore: elements.hiScore,
         score: elements.score,
@@ -753,6 +752,11 @@
       },
     });
 
+    game.idleErrorTitle = '开始奔跑';
+    if (game.state === 'idle') {
+      game.syncOverlay();
+      elements.overlayDesc.textContent = '按空格或点击画面开始游戏';
+    }
     window.__dinoGame = game;
     applyStoredSkinForCharacter();
     // ── 手机版适配：UA 检测、强制横屏、左侧跳跃 / 右侧蹲下·汽车·技能、点按画面攻击 ──
