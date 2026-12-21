@@ -1,0 +1,2057 @@
+:root {
+  --font-sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --curtain-ms: 440ms;
+  --reveal-ms: 1050ms;
+  --top-inset: clamp(12px, 2.2vw, 24px);
+  --top-button: 44px;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --text: #f4f2ec;
+  --muted: #a3a8b1;
+  --faint: #747b86;
+  --surface: #151a21;
+  --surface-2: #202833;
+  --accent: #f5b942;
+  --accent-text: #0b0d10;
+  --overlay-bg: rgba(11, 13, 16, 0.78);
+  --danger: #ff5a6e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+  background: var(--bg);
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 280ms ease, color 280ms ease;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ── 整页过场帘 ───────────────────────────────────────── */
+
+.page-curtain {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--curtain-ms) cubic-bezier(0.22, 0.8, 0.24, 1);
+  will-change: opacity;
+}
+
+.page-curtain.is-covered {
+  opacity: 1;
+}
+
+html.is-leaving .top-actions,
+html.is-leaving .menu-panel,
+html.is-leaving .history-panel {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+html.is-returning .page-curtain {
+  opacity: 1;
+  animation: page-curtain-reveal var(--reveal-ms) cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+/* ── 右上角三个 SVG 按钮：皮肤 / 历史 / 菜单 ────────────────── */
+
+.top-actions {
+  position: fixed;
+  z-index: 1100;
+  top: var(--top-inset);
+  right: var(--top-inset);
+  display: flex;
+  gap: 4px;
+  transition: opacity 200ms ease;
+}
+
+.top-button {
+  display: grid;
+  place-items: center;
+  width: var(--top-button);
+  height: var(--top-button);
+  color: var(--text);
+  background: transparent;
+  transition:
+    background-color 160ms ease,
+    color 280ms ease,
+    transform 140ms ease,
+    opacity 200ms ease;
+  animation: top-button-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.top-button:nth-child(1) {
+  animation-delay: 70ms;
+}
+
+.top-button:nth-child(2) {
+  animation-delay: 130ms;
+}
+
+.top-button:nth-child(3) {
+  animation-delay: 190ms;
+}
+
+.top-button:hover {
+  background: var(--surface);
+}
+
+.top-button:active {
+  transform: translateY(1px);
+}
+
+.top-button:focus-visible {
+  background: var(--surface-2);
+}
+
+#historyToggle[aria-expanded="true"],
+#skinToggle[aria-expanded="true"],
+#menuToggle[aria-expanded="true"] {
+  background: var(--surface);
+}
+
+.top-button svg {
+  display: block;
+  transition: transform 160ms ease;
+}
+
+.top-button:active svg {
+  transform: scale(0.88);
+}
+
+.action-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.top-button.is-pulsing svg {
+  animation: icon-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── 暂停菜单 / 皮肤菜单 ───────────────────────────────── */
+
+.menu-panel {
+  position: fixed;
+  z-index: 1160;
+  top: calc(var(--top-inset) + var(--top-button) + 8px);
+  right: var(--top-inset);
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--top-inset) - var(--top-button) - 24px);
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  animation: history-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.menu-panel.skin-panel {
+  width: min(390px, calc(100vw - 24px));
+}
+
+.menu-label {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.menu-title {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: clamp(26px, 2.8vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.menu-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 0;
+  color: var(--text);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  transition: background-color 150ms ease, padding-left 160ms ease, padding-right 160ms ease;
+}
+
+.menu-item span {
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--surface-2);
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.menu-actions {
+  margin-top: 4px;
+}
+
+.menu-hint {
+  margin: 12px 0 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.menu-status {
+  min-height: 18px;
+  margin: 10px 0 0;
+  color: var(--accent);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.skin-list {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+
+.skin-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skin-option {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 10px;
+  color: var(--text);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+
+.skin-option:hover,
+.skin-option:focus-visible {
+  background: var(--surface-2);
+}
+
+.skin-option[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.skin-option[aria-pressed="true"]::after {
+  content: "当前";
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.skin-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.skin-thumb img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+
+.skin-swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.skin-delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--faint);
+  background: transparent;
+  font-size: 19px;
+  line-height: 1;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.skin-delete:hover,
+.skin-delete:focus-visible {
+  color: var(--danger);
+  background: var(--surface-2);
+}
+
+/* ── 历史纪录面板 ─────────────────────────────────────── */
+
+.history-panel {
+  position: fixed;
+  z-index: 1150;
+  top: calc(var(--top-inset) + var(--top-button) + 8px);
+  right: var(--top-inset);
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - var(--top-inset) - var(--top-button) - 24px);
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--surface);
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  animation: history-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.history-section + .history-section {
+  margin-top: 20px;
+}
+
+.history-label {
+  margin: 0 0 6px;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.history-best {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+#bestScore {
+  color: var(--accent);
+  font-size: clamp(34px, 3.2vw, 44px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+#bestTime {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.history-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  animation: history-row-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--row, 0) * 16ms);
+}
+
+.history-score {
+  flex: none;
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.history-time {
+  color: var(--faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.history-empty {
+  margin: 8px 0 0;
+  color: var(--faint);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* ── 全屏游戏区与游戏内的消息 ─────────────────────────── */
+
+.screen {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  animation: game-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.game-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+  /* 保持像素边缘清晰：不给整张画布加预模糊，也不在运行时切换滤镜造成闪烁。 */
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+
+/* Boss「迷茫」负面状态：轻微模糊并降低亮度，让玩家暂时看不清。 */
+.is-confused #gameCanvas {
+  filter: blur(2.1px) brightness(0.88) saturate(0.82);
+}
+
+.game-brand {
+  position: absolute;
+  z-index: 7;
+  top: clamp(20px, 4vh, 44px);
+  left: clamp(20px, 5vw, 64px);
+  right: clamp(160px, 15vw, 196px);
+  pointer-events: none;
+  animation: brand-in 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: opacity 520ms ease, transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root.has-started .game-brand {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-30px);
+  animation: none;
+  transition:
+    opacity 520ms ease,
+    transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 520ms;
+}
+
+.game-brand__main {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 20px);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.wifi-icon {
+  display: block;
+  flex: none;
+  width: clamp(30px, 3.8vw, 48px);
+  height: auto;
+  color: var(--text);
+  transition: color 280ms ease;
+}
+
+.game-brand__copy {
+  min-width: 0;
+}
+
+#headline {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(21px, 3.5vw, 50px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  white-space: nowrap;
+  transition: color 280ms ease;
+}
+
+.subline {
+  margin: clamp(4px, 0.8vh, 8px) 0 0;
+  color: var(--muted);
+  font-size: clamp(12px, 1.3vw, 18px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+
+.game-brand__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  margin-top: clamp(8px, 1.5vh, 14px);
+  color: var(--faint);
+  font-size: clamp(11.5px, 1vw, 13px);
+  line-height: 1.55;
+}
+
+.meta {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leave-hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+:root[data-mode="demo"] .leave-hint {
+  display: none;
+}
+
+/* ── 计分与等待/暂停/结算层 ───────────────────────────── */
+
+.hud {
+  position: absolute;
+  z-index: 8;
+  top: calc(var(--top-inset) + var(--top-button) + 14px);
+  right: clamp(16px, 4vw, 56px);
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.4vw, 18px);
+  color: var(--muted);
+  font-size: clamp(12px, 1.05vw, 15px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  user-select: none;
+  align-items: center;
+  white-space: nowrap;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 3px;
+  max-width: min(48vw, 360px);
+}
+
+.hearts {
+  display: inline-flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  color: var(--danger);
+}
+
+.heart {
+  display: block;
+  width: 13px;
+  height: 11px;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.hearts.is-many {
+  gap: 3px;
+}
+
+.hearts.is-many .heart {
+  width: 11px;
+  height: 10px;
+}
+
+.heart.is-lost {
+  opacity: 0.2;
+  transform: scale(0.84);
+}
+
+.hud-current {
+  color: var(--text);
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-weight: 700;
+  transition: color 160ms ease;
+}
+
+.hud-current.is-milestone {
+  color: var(--accent);
+  animation: score-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.arsenal {
+  position: absolute;
+  z-index: 8;
+  left: clamp(16px, 4vw, 56px);
+  bottom: 8px;
+  color: var(--muted);
+  font-size: clamp(11px, 0.95vw, 13px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── 右上角物品栏：所有武器与弹药；选中项放大 ───────────────────── */
+
+.inventory {
+  position: absolute;
+  z-index: 8;
+  top: calc(var(--top-inset) + var(--top-button) + 76px);
+  right: clamp(16px, 4vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: min(48vw, 420px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.item-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+  background: rgba(11, 13, 16, 0.55);
+  opacity: 0.76;
+  transform: scale(1);
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 140ms ease,
+    background-color 140ms ease;
+}
+
+.item-slot[data-weapon="sword"] {
+  color: #dbe6f0;
+}
+
+.item-slot[data-weapon="gun"] {
+  color: #f5b942;
+}
+
+.item-slot[data-weapon="knife"] {
+  color: #cfdae5;
+}
+
+.item-slot[data-weapon="laser"] {
+  color: #5ee7ff;
+}
+
+.item-slot[data-weapon="shotgun"] {
+  color: #ffad5c;
+}
+
+.item-slot[data-weapon="rocket"] {
+  color: #ff7a5c;
+}
+
+.item-slot svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+.item-slot .item-count {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 2px;
+  color: var(--text);
+  background: rgba(11, 13, 16, 0.84);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.item-slot.is-selected {
+  z-index: 1;
+  opacity: 1;
+  transform: scale(1.2);
+  background: rgba(244, 242, 236, 0.14);
+  animation: selected-item-pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.buffs {
+  flex-basis: 100%;
+  min-height: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@keyframes selected-item-pop {
+  0% {
+    transform: scale(1.02);
+  }
+  50% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1.2);
+  }
+}
+
+/* ── Boss 击杀榜 ───────────────────────────────────────── */
+
+.boss-board-panel {
+  width: min(420px, calc(100vw - 24px));
+}
+
+.boss-board-list {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 4px;
+}
+
+.boss-board-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.boss-icon {
+  display: block;
+  flex: none;
+  width: 76px;
+  height: 58px;
+  background: rgba(255, 255, 255, 0.04);
+  image-rendering: pixelated;
+}
+
+.boss-board-row.is-locked .boss-icon {
+  opacity: 0.5;
+}
+
+.boss-board-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.boss-board-name {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.boss-board-row.is-locked .boss-board-name {
+  color: var(--faint);
+}
+
+.boss-board-status {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.boss-board-row.is-locked .boss-board-status {
+  color: var(--faint);
+}
+
+.overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 32px);
+  background: var(--overlay-bg);
+  pointer-events: none;
+  animation: overlay-in 280ms ease both;
+}
+
+.overlay-content {
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  animation: overlay-content-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.overlay-title {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: clamp(27px, 3.8vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.overlay-desc {
+  margin: 0 0 clamp(14px, 2.2vh, 22px);
+  color: var(--muted);
+  font-size: clamp(13px, 1.2vw, 15px);
+  line-height: 1.6;
+}
+
+.overlay-content .overlay-desc:last-child {
+  margin-bottom: 0;
+}
+
+.overlay-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.overlay-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.overlay-stats span {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.overlay-stats strong {
+  color: var(--text);
+  font-size: clamp(24px, 2.7vw, 32px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ── 触屏操作 ─────────────────────────────────────────── */
+
+.touch-controls {
+  z-index: 8;
+  display: none;
+  flex: none;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px 12px;
+}
+
+.touch-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 46px;
+  color: var(--text);
+  background: var(--surface-2);
+  font-size: 15px;
+  font-weight: 700;
+  user-select: none;
+  touch-action: none;
+  transition: filter 140ms ease, transform 140ms ease, background-color 280ms ease;
+}
+
+.touch-button--jump {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.touch-button:active,
+.touch-button.is-pressed {
+  filter: brightness(0.92);
+  transform: translateY(1px);
+}
+
+.touch-button:focus-visible {
+  filter: brightness(1.12);
+}
+
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+/* ── 响应式 ───────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  :root {
+    --top-inset: 12px;
+    --top-button: 40px;
+  }
+
+  .top-button {
+    width: var(--top-button);
+    height: var(--top-button);
+  }
+
+  .game-brand {
+    top: clamp(18px, 4vh, 28px);
+    left: clamp(16px, 5vw, 22px);
+    right: 148px;
+  }
+
+  .game-brand__foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    max-width: 168px;
+  }
+
+  .leave-hint {
+    white-space: normal;
+  }
+
+  .hud {
+    right: 12px;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+
+  .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 108px);
+    right: 12px;
+    gap: 4px;
+    max-width: min(60vw, 260px);
+  }
+
+  .item-slot {
+    width: 30px;
+    height: 30px;
+  }
+
+  .item-slot svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .arsenal {
+    left: 16px;
+    bottom: 6px;
+    font-size: 11px;
+  }
+
+  .overlay {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .game-brand {
+    top: calc(var(--top-inset) + var(--top-button) + 10px);
+    right: 16px;
+  }
+
+  .game-brand__foot {
+    max-width: none;
+  }
+
+  .hud {
+    top: calc(var(--top-inset) + var(--top-button) + 128px);
+  }
+
+  .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 196px);
+    right: 10px;
+    gap: 3px;
+    max-width: calc(100vw - 20px);
+  }
+
+  .item-slot {
+    width: 25px;
+    height: 25px;
+  }
+
+  .item-slot svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .item-slot .item-count {
+    right: 1px;
+    padding: 0 1px;
+    font-size: 9px;
+  }
+
+  .overlay {
+    padding-top: 112px;
+  }
+}
+
+@media (max-height: 560px) {
+  .game-brand {
+    top: 16px;
+  }
+
+  .wifi-icon {
+    width: 32px;
+  }
+
+  #headline {
+    font-size: clamp(26px, 4.5vh, 38px);
+  }
+
+  .subline {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .game-brand__foot {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  .hud {
+    top: calc(var(--top-inset) + var(--top-button) + 46px);
+  }
+
+  .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 84px);
+    gap: 4px;
+  }
+
+  .item-slot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .item-slot svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .overlay-title {
+    margin-bottom: 4px;
+    font-size: 24px;
+  }
+
+  .overlay {
+    padding-top: 56px;
+    padding-bottom: 12px;
+  }
+
+  .overlay-desc {
+    margin-bottom: 12px;
+  }
+
+  .touch-button {
+    min-height: 40px;
+  }
+}
+
+@media (max-height: 560px) and (max-width: 360px) {
+  .game-brand {
+    top: calc(var(--top-inset) + var(--top-button) + 8px);
+  }
+
+  .hud {
+    top: calc(var(--top-inset) + var(--top-button) + 128px);
+  }
+
+  .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 196px);
+  }
+
+  .overlay {
+    padding-top: 112px;
+  }
+}
+
+.noscript-note {
+  margin: 12px;
+  color: var(--text);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ── 动效 ─────────────────────────────────────────────── */
+
+@keyframes top-button-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes icon-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  40% {
+    transform: scale(1.2) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes brand-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes game-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes history-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes history-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes score-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes page-curtain-reveal {
+  0%,
+  18% {
+    opacity: 1;
+    visibility: visible;
+  }
+  99% {
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ── 最终崩坏：色散、闪烁、故障错位的 DOM 层 ───────────────── */
+
+body::after {
+  position: fixed;
+  z-index: 950;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.07) 0,
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+  transition: opacity 120ms linear;
+}
+
+:root[data-corrupt="true"] body::after {
+  opacity: calc(var(--corruption, 0) * 0.55);
+  animation: corrupt-scan 140ms steps(2) infinite;
+}
+
+:root[data-corrupt="true"] .game-brand,
+:root[data-corrupt="true"] .hud,
+:root[data-corrupt="true"] .arsenal,
+:root[data-corrupt="true"] .overlay-content {
+  text-shadow:
+    var(--corrupt-r, 0px) 0 rgba(255, 40, 90, 0.55),
+    var(--corrupt-b, 0px) 0 rgba(0, 220, 255, 0.5);
+  animation: corrupt-jitter 190ms steps(2) infinite;
+}
+
+:root[data-corrupt="true"] .top-actions {
+  animation: corrupt-jitter 240ms steps(2) infinite;
+}
+
+@keyframes corrupt-jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(var(--corrupt-r, 0px), 1px);
+  }
+  50% {
+    transform: translate(var(--corrupt-b, 0px), -1px);
+  }
+  75% {
+    transform: translate(var(--corrupt-r, 0px), 0);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes corrupt-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+
+/* ── v4.3：物品栏移到左上，用同一套手持武器画布图标；右上只显示 buff/debuff 图标 ── */
+
+.inventory {
+  position: absolute;
+  z-index: 8;
+  top: clamp(154px, 19vh, 190px);
+  left: clamp(20px, 5vw, 64px);
+  right: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  max-width: min(54vw, 460px);
+  pointer-events: none;
+  user-select: none;
+  transition: top 420ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease;
+}
+
+:root.has-started .inventory {
+  top: calc(var(--top-inset) + var(--top-button) + 14px);
+}
+
+.item-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 40px;
+  color: var(--text);
+  background: rgba(11, 13, 16, 0.55);
+  opacity: 0.88;
+  transform: scale(1);
+  transform-origin: center center;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease,
+    background-color 160ms ease;
+}
+
+.item-slot[hidden] {
+  display: none !important;
+}
+
+.item-icon {
+  display: block;
+  width: 52px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.item-slot .item-count {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 2px;
+  color: var(--text);
+  background: rgba(11, 13, 16, 0.86);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.item-slot.is-selected {
+  z-index: 2;
+  opacity: 1;
+  transform: scale(1.45);
+  background: rgba(244, 242, 236, 0.18);
+  animation: selected-item-pop 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes selected-item-pop {
+  0% { transform: scale(1.12); }
+  50% { transform: scale(1.64); }
+  100% { transform: scale(1.45); }
+}
+
+.buff-dock {
+  position: absolute;
+  z-index: 8;
+  top: calc(var(--top-inset) + var(--top-button) + 78px);
+  right: clamp(16px, 4vw, 56px);
+  left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: min(48vw, 390px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.buff-chip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 5px;
+  color: #8fffe0;
+  background: rgba(11, 13, 16, 0.7);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.buff-chip--haste { color: #ffb347; }
+.buff-chip--slow { color: #7cc9ff; }
+.buff-chip--shield { color: #8fffe0; }
+.buff-chip--magnet { color: #ff8fa4; }
+.buff-chip--weak,
+.buff-chip.is-debuff { color: #ff5a6e; background: rgba(54, 10, 18, 0.74); }
+
+.buff-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+}
+
+.buff-icon svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 600px) {
+  .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 108px);
+    left: 16px;
+    right: auto;
+    gap: 4px;
+    max-width: min(64vw, 300px);
+  }
+
+  :root.has-started .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 14px);
+    max-width: calc(50vw - 42px);
+  }
+
+  .item-slot {
+    width: 44px;
+    height: 34px;
+  }
+
+  .item-icon {
+    width: 42px;
+    height: 27px;
+  }
+
+  .buff-dock {
+    top: calc(var(--top-inset) + var(--top-button) + 102px);
+    right: 12px;
+    gap: 3px;
+    max-width: min(58vw, 240px);
+  }
+
+  .buff-chip {
+    height: 23px;
+    padding: 0 4px;
+    font-size: 9.5px;
+  }
+
+  .buff-icon,
+  .buff-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 196px);
+    left: 10px;
+    right: auto;
+    gap: 3px;
+    max-width: calc(100vw - 20px);
+  }
+
+  :root.has-started .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 58px);
+  }
+
+  .item-slot {
+    width: 38px;
+    height: 30px;
+  }
+
+  .item-icon {
+    width: 36px;
+    height: 24px;
+  }
+
+  .item-slot .item-count {
+    right: 1px;
+    padding: 0 1px;
+    font-size: 9px;
+  }
+
+  .buff-dock {
+    top: calc(var(--top-inset) + var(--top-button) + 172px);
+    right: 10px;
+    max-width: calc(100vw - 20px);
+  }
+}
+
+@media (max-height: 560px) {
+  .buff-dock {
+    top: calc(var(--top-inset) + var(--top-button) + 90px);
+  }
+}
+
+@media (max-height: 560px) and (max-width: 360px) {
+  .buff-dock {
+    top: calc(var(--top-inset) + var(--top-button) + 172px);
+  }
+}
+
+@media (max-height: 560px) and (min-width: 601px) {
+  :root.has-started .inventory {
+    top: calc(var(--top-inset) + var(--top-button) + 46px);
+  }
+}
+
+/* 禁止页面缩放：双指缩放/双击缩放；桌面端快捷键与 Ctrl+滚轮由 page.js 拦截。 */
+html,
+body {
+  touch-action: pan-x pan-y;
+  -ms-content-zooming: none;
+  text-size-adjust: 100%;
+}
+
+
+/* ── v4.5：技能商店、金币/钥匙图标、下水道渐变黑幕 ── */
+.buff-chip--coins { color: #ffd35c; }
+.buff-chip--keys { color: #8fffe0; }
+.buff-chip--truck { color: #ffb347; }
+.buff-chip--skill { color: #d8c4ff; }
+.buff-chip--power { color: #ff8a5c; }
+
+.sewer-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms linear;
+}
+
+#gamePanel {
+  position: relative;
+}
+
+.sewer-fade.is-black {
+  opacity: 1;
+}
+
+.shop-wallet {
+  margin: 2px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.shop-wallet strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+#shopEquipped {
+  color: var(--text);
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.shop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.shop-row.is-equipped {
+  background: rgba(143, 255, 224, 0.1);
+}
+
+.shop-name {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.shop-desc {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.shop-stock {
+  margin-top: 3px;
+  color: var(--accent);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.shop-buy,
+.shop-equip {
+  flex: 1;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shop-buy:disabled,
+.shop-equip:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.shop-equip {
+  color: #8fffe0;
+}
+
+.shop-none {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+
+/* ── v4.7：成就、图鉴、召唤物图标 ── */
+.buff-chip--summon { color: #d8c4ff; }
+
+.achievement-subtitle {
+  margin-top: 12px;
+}
+
+.achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.achievement-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.achievement-row.is-locked {
+  opacity: 0.62;
+}
+
+.achievement-icon {
+  color: var(--accent);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.achievement-row.is-locked .achievement-icon {
+  color: #7d838d;
+}
+
+.achievement-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievement-name {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.achievement-desc {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.achievement-status {
+  flex: none;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.achievement-row.is-locked .achievement-status {
+  color: #8b929d;
+}
+
+.codex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.codex-group-title {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.codex-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 3px;
+  background: rgba(255, 255, 255, 0.035);
+  text-align: center;
+}
+
+.codex-entry.is-locked {
+  opacity: 0.72;
+}
+
+.codex-icon {
+  display: block;
+  width: 48px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.codex-name {
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.codex-status {
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.codex-entry.is-locked .codex-status {
+  color: #8b929d;
+}
+
+
+/* v8.0 魔法值：血条上方一排蓝色像素五角星 */
+.mana-stars {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+  height: 11px;
+  color: #59c8ff;
+}
+
+.mana-star {
+  display: block;
+  width: 11px;
+  height: 11px;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.mana-star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mana-star.is-lost {
+  opacity: 0.22;
+}
+
+
+/* v8.0：成就/击杀榜底部红色清除按钮 */
+.reset-progress-btn.danger-action {
+  width: 100%;
+  margin-top: 14px;
+  color: #ff6b78;
+  background: rgba(255, 56, 82, 0.1);
+}
+
+.reset-progress-btn.danger-action span {
+  color: #d98991;
+}
+
+.reset-progress-btn.danger-action:hover,
+.reset-progress-btn.danger-action:focus-visible {
+  color: #fff2f3;
+  background: rgba(255, 56, 82, 0.28);
+}
+
+
+/* 8.7 音乐/音效面板与角色选择 */
+.music-panel select { width: 100%; background: #101820; color: #f4f2ec; border: 0; padding: 8px 10px; font: inherit; outline: none; }
+.music-panel input[type="range"] { width: 100%; accent-color: #8fffe0; margin: 4px 0 12px; }
+.character-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.character-option { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.character-option.is-selected { color: #8fffe0; }
+.character-option:disabled { opacity: .45; }
+
+
+/* 8.7：右上角新增音乐按钮后，窄窗口标题区域预留足够空间避免遮挡 */
+
+
+/* 8.7 手机窄屏：四个顶栏按钮缩小到 34px，不改变原有标题/HUD 布局 */
+@media (min-width: 361px) and (max-width: 480px) {
+  :root { --top-button: 34px; }
+  .game-brand { right: 148px; }
+}
+
+
+/* 鼠标点击物品栏槽位切换武器 */
+.item-slot { cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.item-slot:focus-visible { outline: 1px solid #8fffe0; outline-offset: 2px; }
+
+
+/* 右上角工具栏上方的白色性能提示 */
+.top-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 3px);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 600px) {
+  .top-hint { font-size: 9px; line-height: 9px; bottom: calc(100% + 2px); }
+}
+
+
+/* 初始错误原因下两行：开始提示 + 更小的玩法提示 */
+.overlay-controls { margin-top: 6px; font-size: clamp(10px, 0.85vw, 12px); opacity: 0.78; }
+
+
+/* 初始错误原因可能较长：待开始时隐藏物品栏，小窗口缩小标题避免遮挡 */
+@media (max-width: 480px) {
+  .game[data-state="idle"] .inventory { transform: translateY(-200vh); pointer-events: none; }
+  .overlay-title { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; margin-bottom: 6px; }
+  .overlay-desc { font-size: 12px; margin-bottom: 6px; }
+  .overlay-controls { font-size: 9px; line-height: 1.45; margin-top: 3px; }
+}
+
+
+/* 角色预览（像图鉴一样的独立预览区） */
+.character-preview-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; }
+#characterPreview { width: 196px; height: 176px; display: block; background: #0b1118; image-rendering: pixelated; }
+.character-preview-name { margin: 0; color: #f4f2ec; font-size: 12px; letter-spacing: .04em; }
+.character-option.is-selected { color: #8fffe0; }
+
+
+/* ── 手机版专属触屏操作（桌面 UA 不显示） ───────────────────────── */
+.mobile-controls { display: none; }
+html.is-mobile .mobile-controls {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  --mobile-btn: clamp(62px, 13vw, 92px);
+  --mobile-base: clamp(16px, 4vh, 38px);
+  --mobile-side: clamp(12px, 2.6vw, 30px);
+}
+html.is-mobile .game:not([data-state="running"]) .mobile-controls { display: none; }
+html.is-mobile .mobile-button {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: var(--mobile-btn);
+  height: var(--mobile-btn);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 2px solid rgba(244, 242, 236, 0.2);
+  outline-offset: -2px;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(10, 16, 24, 0.42);
+  font: inherit;
+  font-size: clamp(11px, 1.6vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+  image-rendering: pixelated;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0.86;
+}
+html.is-mobile .mobile-button svg { width: 48%; height: 48%; display: block; image-rendering: pixelated; }
+html.is-mobile .mobile-button span { line-height: 1; pointer-events: none; }
+html.is-mobile .mobile-button:active,
+html.is-mobile .mobile-button.is-pressed {
+  background: rgba(143, 255, 224, 0.26);
+  outline-color: rgba(143, 255, 224, 0.65);
+  transform: translateY(1px);
+}
+html.is-mobile .mobile-button--jump { left: var(--mobile-side); bottom: var(--mobile-base); }
+html.is-mobile .mobile-button--crouch { right: var(--mobile-side); bottom: var(--mobile-base); }
+html.is-mobile .mobile-button--car { right: var(--mobile-side); bottom: calc(var(--mobile-base) + var(--mobile-btn) + 12px); }
+html.is-mobile .mobile-button--skill { right: calc(var(--mobile-side) + var(--mobile-btn) + 12px); bottom: var(--mobile-base); }
+
+/* 手机横屏 UI：工具栏/状态/物品栏更紧凑，留出中央视野与底部触控区 */
+html.is-mobile .top-actions { top: 6px; right: 6px; gap: 2px; }
+html.is-mobile .top-button { width: 32px; height: 32px; }
+html.is-mobile .action-icon { width: 20px; height: 20px; }
+html.is-mobile .top-hint { font-size: 8px; line-height: 8px; bottom: calc(100% + 1px); }
+html.is-mobile .hud { top: 42px; right: 8px; gap: 6px; font-size: 10.5px; max-width: 42vw; }
+html.is-mobile .inventory { top: 96px; right: 8px; max-width: 36vw; gap: 3px; }
+html.is-mobile .item-slot { width: 28px; height: 28px; }
+html.is-mobile .item-icon { width: 26px; height: 20px; }
+html.is-mobile .buff-dock { right: 8px; }
+html.is-mobile .game-brand { left: 12px; }
+html.is-mobile .overlay-content { max-width: 62vw; }
+
+/* 竖屏提示：优先调用 Screen Orientation API 锁定横屏，无法锁定时提示旋转 */
+.rotate-device { display: none; }
+html.is-mobile.is-portrait .rotate-device:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(5, 8, 12, 0.96);
+  color: #f4f2ec;
+  text-align: center;
+  touch-action: none;
+}
+.rotate-device svg { width: 74px; height: 74px; color: #8fffe0; }
+.rotate-device strong { font-size: 24px; letter-spacing: 0.08em; }
+.rotate-device span { color: #aab8c6; font-size: 13px; }
+
+
+/* 手机版：禁用浏览器默认的蓝色点击高亮 / 文字选区 / 触摸标注，点击画布与空白处不闪蓝 */
+html.is-mobile,
+html.is-mobile * {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
+  -webkit-touch-callout: none;
+}
+html.is-mobile .game-viewport,
+html.is-mobile #gameCanvas,
+html.is-mobile .screen,
+html.is-mobile .game {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  outline: none !important;
+}
+html.is-mobile #gameCanvas:focus,
+html.is-mobile #gameCanvas:focus-visible,
+html.is-mobile #gameCanvas:active {
+  outline: none !important;
+  background: transparent;
+}
+html.is-mobile ::selection { background: transparent; color: inherit; }
+
+
+/* 手机版物品栏上移自身高度的一半 */
+html.is-mobile .inventory { top: 96px; transform: translateY(-50%); }

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Webpage Went Home For Dinner</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup">
+      <div class="row">
+        <svg class="popup-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+            stroke-linecap="square"
+            stroke-linejoin="miter"
+          >
+            <path d="M7 24C20 11 44 11 57 24"></path>
+            <path d="M17 34.5C25.5 26.5 38.5 26.5 47 34.5"></path>
+            <path d="M26 44C29.5 40.7 34.5 40.7 38 44"></path>
+          </g>
+          <rect x="29" y="50" width="6" height="6" fill="currentColor"></rect>
+          <path
+            d="M10 8L54 58"
+            fill="none"
+            stroke="var(--bg)"
+            stroke-width="11"
+            stroke-linecap="square"
+          ></path>
+          <path
+            d="M10 8L54 58"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+            stroke-linecap="square"
+          ></path>
+        </svg>
+
+        <div class="copy">
+          <p class="title">网页失联自动开跑</p>
+          <p class="state" id="stateText" data-on="true">读取中…</p>
+        </div>
+
+        <label class="switch">
+          <input
+            id="enabledToggle"
+            type="checkbox"
+            role="switch"
+            aria-label="网页加载失败时显示小恐龙跑酷"
+          >
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+        </label>
+      </div>
+
+      <button id="playButton" class="play-button" type="button">
+        <span>立即试玩</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

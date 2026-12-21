@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-skin="classic">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" id="themeColorMeta" content="#0b0d10">
+    <meta name="description" content="网页加载失败时的小恐龙跑酷">
+    <title>The Webpage Went Home For Dinner</title>
+    <link rel="icon" type="image/svg+xml" href="icons/wifi-off.svg">
+    <script src="theme-init.js"></script>
+    <link rel="stylesheet" href="offline.css">
+  </head>
+  <body>
+    <div class="page-curtain" id="pageCurtain" aria-hidden="true"></div>
+
+    <div class="top-actions" id="topActions" role="group" aria-label="页面设置">
+      <span class="top-hint" id="topHint">窗口越小越流畅</span>
+      <button
+        class="top-button"
+        id="skinToggle"
+        type="button"
+        aria-label="打开皮肤菜单"
+        aria-expanded="false"
+        aria-controls="skinPanel"
+        title="皮肤菜单"
+      >
+        <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M8.6 3.8 4 6.2 2.6 10.2l4.1 1.6V20h10.6v-8.2l4.1-1.6L20 6.2l-4.6-2.4c-.3 1.7-1.6 2.8-3.4 2.8S8.9 5.5 8.6 3.8Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="square"
+            stroke-linejoin="miter"
+          ></path>
+        </svg>
+      </button>
+
+      <button class="top-button" id="musicToggle" type="button" aria-label="音乐与音效设置" aria-expanded="false" aria-controls="musicPanel" title="音乐 · 音效 · 音量">
+        <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter"><path d="M9 17V5l10-2v12"></path><path d="M9 8l10-2"></path><rect x="4" y="15" width="6" height="5" fill="currentColor" stroke="none"></rect><rect x="14" y="13" width="6" height="5" fill="currentColor" stroke="none"></rect></g></svg>
+      </button>
+
+      <button
+        class="top-button"
+        id="historyToggle"
+        type="button"
+        aria-label="查看历史纪录"
+        aria-expanded="false"
+        aria-controls="historyPanel"
+        title="最高纪录与最近 25 次"
+      >
+        <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter">
+            <path d="M7.5 4h9v3.5a4.5 4.5 0 0 1-9 0V4Z"></path>
+            <path d="M7.5 6H3.8v2.2A3.8 3.8 0 0 0 7.2 12M16.5 6h3.7v2.2A3.8 3.8 0 0 1 16.8 12"></path>
+            <path d="M12 12v4M8.5 20h7M9.5 16h5v4h-5z"></path>
+          </g>
+        </svg>
+      </button>
+
+      <button
+        class="top-button"
+        id="menuToggle"
+        type="button"
+        aria-label="打开菜单（Esc）"
+        aria-expanded="false"
+        aria-controls="menuPanel"
+        title="菜单（Esc）"
+      >
+        <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 6.5h16M4 12h16M4 17.5h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="square"
+          ></path>
+        </svg>
+      </button>
+    </div>
+
+    <aside class="menu-panel music-panel" id="musicPanel" hidden aria-label="音乐与音效">
+      <p class="menu-label">AUDIO</p>
+      <h2 class="menu-title">音乐 · 音效</h2>
+      <label class="menu-hint" for="musicSelect">开始游戏播放的音乐（单曲循环）</label>
+      <select id="musicSelect" class="menu-item"></select>
+      <label class="menu-item" for="musicFileInput">导入本地音乐 <span>MP3 / OGG / WAV / M4A</span></label>
+      <input type="file" id="musicFileInput" accept="audio/*" hidden>
+      <label class="menu-hint" for="musicVolume">音乐音量 <span id="musicVolumeLabel">34%</span></label>
+      <input type="range" id="musicVolume" min="0" max="100" value="34">
+      <label class="menu-hint" for="deathVolume">死亡音效音量 <span id="deathVolumeLabel">100%</span></label>
+      <input type="range" id="deathVolume" min="0" max="100" value="100">
+      <label class="menu-hint" for="pauseVolume">暂停音效音量 <span id="pauseVolumeLabel">100%</span></label>
+      <input type="range" id="pauseVolume" min="0" max="100" value="100">
+      <p class="menu-status" id="musicStatus" role="status"></p>
+    </aside>
+
+    <aside class="menu-panel" id="menuPanel" hidden aria-label="暂停菜单">
+      <p class="menu-label">PAUSED</p>
+      <h2 class="menu-title">MENU</h2>
+      <button class="menu-item" id="menuResume" type="button">
+        继续游戏 <span>Space</span>
+      </button>
+      <button class="menu-item" id="menuSkins" type="button">
+        皮肤 <span>选择 · 上传 · 删除 · 导出模板</span>
+      </button>
+      <button class="menu-item" id="menuRecords" type="button">
+        历史纪录 <span>最高分与最近 25 次</span>
+      </button>
+      <button class="menu-item" id="menuBossBoard" type="button">
+        成就 · 击杀榜 <span>成就与 Boss 击杀次数</span>
+      </button>
+      <button class="menu-item" id="menuCodex" type="button">
+        CODEX <span>Obstacles · Enemies · Events · Drops · Weapons</span>
+      </button>
+      <button class="menu-item" id="menuShop" type="button">
+        技能商店 <span>金币购买 · 每局带 1 个技能</span>
+      </button>
+      <p class="menu-hint">Esc 关闭菜单，游戏保持暂停</p>
+    </aside>
+
+    <aside class="menu-panel shop-panel" id="shopPanel" hidden aria-label="技能商店">
+      <p class="menu-label">SKILL SHOP</p>
+      <h2 class="menu-title">技能商店</h2>
+      <p class="shop-wallet">金币 <strong id="shopCoins">0</strong> · 下局携带：<span id="shopEquipped">不带技能</span></p>
+      <div class="shop-list" id="shopList"></div>
+      <button class="menu-item shop-none" id="shopUnequip" type="button">
+        不带技能 <span>下一局不消耗任何技能次数</span>
+      </button>
+      <p class="menu-hint">
+        金币在跑酷途中拾取。购买一次获得 2 局使用次数；每局只消耗带入技能 1 次，未带入的技能不减次数。按 F 或鼠标右键释放技能，左键继续用武器攻击。每次释放后进入冷却，本局使用次数越多冷却越长；一局内不限释放次数，可在暂停菜单更换下一局技能。
+      </p>
+    </aside>
+
+    <aside class="menu-panel skin-panel" id="skinPanel" hidden aria-label="皮肤菜单">
+      <p class="menu-label">SKINS</p>
+      <h2 class="menu-title">皮肤</h2>
+      <p class="menu-label">① CHARACTERS · 选择角色</p>
+      <div class="character-list" id="characterList"></div>
+      <div class="character-preview-wrap">
+        <canvas id="characterPreview" width="196" height="176" aria-label="角色预览"></canvas>
+        <p class="character-preview-name" id="characterPreviewName"></p>
+      </div>
+      <p class="menu-label" id="skinSectionLabel">② SKINS · 小恐龙皮肤</p>
+      <div class="skin-list" id="skinList"></div>
+      <div id="skinUploadActions">
+        <div class="menu-actions">
+          <button class="menu-item" id="uploadSkinButton" type="button">
+            上传皮肤 <span>ZIP</span>
+          </button>
+          <button class="menu-item" id="exportTemplateButton" type="button">
+            导出皮肤模板 <span>ZIP</span>
+          </button>
+        </div>
+        <input type="file" id="skinFileInput" accept=".zip,.dinosaur,application/zip" hidden>
+        <p class="menu-status" id="skinStatus" role="status"></p>
+        <p class="menu-hint" id="skinHint">
+          仅小恐龙可更换皮肤。上传 ZIP：奔跑/、蹲下/、跳跃/ 三个文件夹，各放 1.png–5.png 共 5 帧正方形 PNG。其他角色暂无皮肤。
+        </p>
+      </div>
+    </aside>
+
+    <aside class="history-panel" id="historyPanel" hidden aria-label="历史纪录">
+      <p class="menu-label">RECORDS</p>
+      <section class="history-section">
+        <p class="history-label">最高纪录</p>
+        <div class="history-best">
+          <strong id="bestScore">-----</strong>
+          <time id="bestTime">暂无纪录</time>
+        </div>
+      </section>
+      <section class="history-section">
+        <p class="history-label">最近 25 次</p>
+        <ol class="history-list" id="historyList"></ol>
+        <p class="history-empty" id="historyEmpty">还没有记录，先跑一局吧。</p>
+      </section>
+    </aside>
+
+    <aside class="menu-panel boss-board-panel" id="bossBoardPanel" hidden aria-label="Boss 击杀榜">
+      <p class="menu-label">BOSS BOARD</p>
+      <h2 class="menu-title">成就 · 击杀榜</h2>
+      <p class="menu-label">ACHIEVEMENTS</p>
+      <div class="achievement-list" id="achievementList"></div>
+      <p class="menu-label achievement-subtitle">BOSS KILLS</p>
+      <div class="boss-board-list" id="bossBoardList"></div>
+      <button class="menu-item danger-action reset-progress-btn" id="resetProgressBtn" type="button">
+        清除全部成就与击杀记录 <span>RESET ALL ACHIEVEMENTS &amp; BOSS KILLS</span>
+      </button>
+    </aside>
+
+    <aside class="menu-panel codex-panel" id="codexPanel" hidden aria-label="Codex">
+      <p class="menu-label">CODEX</p>
+      <h2 class="menu-title">CODEX</h2>
+      <div class="codex-list" id="codexList"></div>
+    </aside>
+
+    <main class="screen">
+      <audio id="bgm" src="assets/demo-2.ogg" loop preload="auto"></audio>
+      <section class="game" id="gamePanel" data-state="idle" aria-label="小恐龙跑酷">
+        <div class="game-viewport" id="gameViewport">
+          <canvas
+            id="gameCanvas"
+            role="img"
+            tabindex="-1"
+            aria-label="小恐龙跑酷游戏画面。按空格跳跃，按 Esc 暂停并打开菜单。"
+          ></canvas>
+
+          <!-- 手机版触屏按键：左侧跳跃；右侧蹲下，蹲下上方开车，蹲下左侧技能。 -->
+          <div class="mobile-controls" id="mobileControls" aria-label="手机触屏操作">
+            <button class="mobile-button mobile-button--jump" id="mobileJump" type="button" aria-label="跳跃">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10" y="2" width="4" height="5"/><rect x="7" y="6" width="4" height="4"/><rect x="13" y="6" width="4" height="4"/><rect x="4" y="9" width="5" height="4"/><rect x="15" y="9" width="5" height="4"/><rect x="10" y="11" width="4" height="11"/></g></svg>
+              <span>跳</span>
+            </button>
+            <button class="mobile-button mobile-button--skill" id="mobileSkill" type="button" aria-label="释放技能">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10" y="1" width="4" height="7"/><rect x="7" y="6" width="4" height="4"/><rect x="13" y="6" width="4" height="4"/><rect x="1" y="10" width="7" height="4"/><rect x="16" y="10" width="7" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><rect x="10" y="16" width="4" height="7"/></g></svg>
+              <span>技能</span>
+            </button>
+            <button class="mobile-button mobile-button--car" id="mobileCar" type="button" aria-label="开汽车">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="8" width="18" height="7"/><rect x="6" y="4" width="11" height="4"/><rect x="4" y="15" width="4" height="4"/><rect x="16" y="15" width="4" height="4"/><rect x="6" y="9" width="4" height="3" fill="#0b1118"/><rect x="13" y="9" width="4" height="3" fill="#0b1118"/></g></svg>
+              <span>汽车</span>
+            </button>
+            <button class="mobile-button mobile-button--crouch" id="mobileCrouch" type="button" aria-label="蹲下">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10" y="3" width="4" height="5"/><rect x="7" y="7" width="10" height="4"/><rect x="4" y="10" width="5" height="4"/><rect x="15" y="10" width="5" height="4"/><rect x="10" y="11" width="4" height="10"/></g></svg>
+              <span>蹲下</span>
+            </button>
+          </div>
+
+          <div class="game-brand" id="gameBrand">
+            <div class="game-brand__main">
+              <svg class="wifi-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <g
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="6"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                >
+                  <path d="M7 24C20 11 44 11 57 24"></path>
+                  <path d="M17 34.5C25.5 26.5 38.5 26.5 47 34.5"></path>
+                  <path d="M26 44C29.5 40.7 34.5 40.7 38 44"></path>
+                </g>
+                <rect x="29" y="50" width="6" height="6" fill="currentColor"></rect>
+                <path
+                  d="M10 8L54 58"
+                  fill="none"
+                  stroke="var(--bg)"
+                  stroke-width="11"
+                  stroke-linecap="square"
+                ></path>
+                <path
+                  d="M10 8L54 58"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="6"
+                  stroke-linecap="square"
+                ></path>
+              </svg>
+              <div class="game-brand__copy">
+                <h1 id="headline">WEBPAGE LOST</h1>
+                <p class="subline">Gatehumex Can't Help</p>
+              </div>
+            </div>
+            <div class="game-brand__foot">
+              <p class="meta" id="errorMeta"></p>
+              <p class="leave-hint" id="leaveHint">
+          停止奔跑后，向上滚动滚轮重试上次失败的网页
+              </p>
+            </div>
+          </div>
+
+          <div class="hud" aria-label="游戏状态">
+            <span class="mana-stars" id="manaStars" aria-label="魔法值"></span>
+            <span class="hearts" id="hearts" aria-label="生命值 5/5">
+              <svg class="heart" viewBox="0 0 14 12" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="1" y="1" width="4" height="4"></rect>
+                  <rect x="9" y="1" width="4" height="4"></rect>
+                  <rect x="2" y="5" width="10" height="3"></rect>
+                  <rect x="4" y="8" width="6" height="2"></rect>
+                  <rect x="6" y="10" width="2" height="1"></rect>
+                </g>
+              </svg>
+              <svg class="heart" viewBox="0 0 14 12" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="1" y="1" width="4" height="4"></rect>
+                  <rect x="9" y="1" width="4" height="4"></rect>
+                  <rect x="2" y="5" width="10" height="3"></rect>
+                  <rect x="4" y="8" width="6" height="2"></rect>
+                  <rect x="6" y="10" width="2" height="1"></rect>
+                </g>
+              </svg>
+              <svg class="heart" viewBox="0 0 14 12" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="1" y="1" width="4" height="4"></rect>
+                  <rect x="9" y="1" width="4" height="4"></rect>
+                  <rect x="2" y="5" width="10" height="3"></rect>
+                  <rect x="4" y="8" width="6" height="2"></rect>
+                  <rect x="6" y="10" width="2" height="1"></rect>
+                </g>
+              </svg>
+              <svg class="heart" viewBox="0 0 14 12" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="1" y="1" width="4" height="4"></rect>
+                  <rect x="9" y="1" width="4" height="4"></rect>
+                  <rect x="2" y="5" width="10" height="3"></rect>
+                  <rect x="4" y="8" width="6" height="2"></rect>
+                  <rect x="6" y="10" width="2" height="1"></rect>
+                </g>
+              </svg>
+              <svg class="heart" viewBox="0 0 14 12" aria-hidden="true">
+                <g fill="currentColor">
+                  <rect x="1" y="1" width="4" height="4"></rect>
+                  <rect x="9" y="1" width="4" height="4"></rect>
+                  <rect x="2" y="5" width="10" height="3"></rect>
+                  <rect x="4" y="8" width="6" height="2"></rect>
+                  <rect x="6" y="10" width="2" height="1"></rect>
+                </g>
+              </svg>
+            </span>
+
+            <span class="hud-best">HI <span id="hiScore">00000</span></span>
+            <span class="hud-current" id="score">00000</span>
+          </div>
+          <div class="inventory" id="inventory" aria-label="物品栏">
+            <div class="item-slot is-selected" data-weapon="sword" aria-pressed="true" title="宝剑 · 无限">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">∞</span>
+            </div>
+            <div class="item-slot" data-weapon="gun" aria-pressed="false" title="手枪">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="knife" aria-pressed="false" title="飞刀">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="laser" aria-pressed="false" title="激光枪">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="shotgun" aria-pressed="false" title="霰弹枪">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="rocket" aria-pressed="false" title="火箭筒">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="whip" aria-pressed="false" title="皮鞭">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="arcane" aria-pressed="false" title="奥术飞弹">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="frost" aria-pressed="false" title="霜冻新星">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="storm" aria-pressed="false" title="雷暴法球">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="boomerang" aria-pressed="false" title="回旋镖">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+            <div class="item-slot" data-weapon="teleport" aria-pressed="false" title="传送魔杖">
+              <canvas class="item-icon" width="64" height="40" aria-hidden="true"></canvas>
+              <span class="item-count">0</span>
+            </div>
+          </div>
+          <div class="buff-dock" id="buffDock" aria-label="增益与减益栏"></div>
+
+          <div class="overlay" id="gameOverlay" data-state="idle">
+            <div class="overlay-content">
+              <p class="overlay-title" id="overlayTitle">网络连接异常 · ERR_FAILED</p>
+              <p class="overlay-desc" id="overlayDesc">按空格开始游戏</p>
+              <p class="overlay-desc overlay-controls" id="overlayControls">↑ 二段跳 · S 空中速坠 / 地面下蹲 · E / 滚轮 换武器 · V 手动召唤 · Esc 菜单</p>
+              <div class="overlay-stats" id="overlayStats" hidden>
+                <div>
+                  <span>本局</span>
+                  <strong id="overlayScore">00000</strong>
+                </div>
+                <div>
+                  <span>最高</span>
+                  <strong id="overlayHi">00000</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sr-only" id="gameAnnouncer" aria-live="polite"></div>
+        </div>
+
+        <div class="sewer-fade" id="sewerFade" aria-hidden="true"></div>
+      </section>
+    </main>
+
+    <div class="rotate-device" id="rotateDevice" hidden aria-live="polite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4"><rect x="17" y="5" width="14" height="38"/><path d="M5 24h8M31 24h12"/></g></svg>
+      <strong>请横屏游玩</strong>
+      <span>旋转手机，保持最佳游戏体验</span>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">需要启用 JavaScript 才能玩小恐龙跑酷。</p>
+    </noscript>
+
+    <script src="skin-files.js"></script>
+    <script src="game-visuals.js"></script>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+    <script src="page.js"></script>
+  </body>
+</html>

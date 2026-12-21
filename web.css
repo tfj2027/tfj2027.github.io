@@ -1,0 +1,388 @@
+/* ─────────────────────────────────────────────────────────────
+   小恐龙跑酷 · 独立网页版
+   在 offline.css 的游戏主题之上重做首页、品牌与面板细节。
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --accent-soft: #ffd16d;
+  --ink-panel: rgba(18, 23, 31, 0.985);
+}
+
+body {
+  background: #080b10;
+}
+
+/* ── 顶栏 ─────────────────────────────────────────────────── */
+
+.top-hint {
+  color: rgba(244, 242, 236, 0.68);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+
+.top-button {
+  background: rgba(11, 13, 16, 0.42);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 140ms ease;
+}
+
+.top-button:hover {
+  color: var(--accent-soft);
+  background: rgba(245, 185, 66, 0.15);
+}
+
+#historyToggle[aria-expanded="true"],
+#skinToggle[aria-expanded="true"],
+#menuToggle[aria-expanded="true"],
+#musicToggle[aria-expanded="true"] {
+  color: var(--accent-soft);
+  background: rgba(245, 185, 66, 0.18);
+}
+
+/* ── 左上角游戏品牌 ───────────────────────────────────────── */
+
+.game-brand {
+  right: clamp(190px, 19vw, 260px);
+}
+
+.game-brand__main {
+  gap: clamp(12px, 1.15vw, 18px);
+}
+
+.brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(46px, 4.3vw, 62px);
+  height: clamp(46px, 4.3vw, 62px);
+  color: #0b0d10;
+  background: var(--accent);
+}
+
+.brand-mark svg {
+  display: block;
+  width: 78%;
+  height: 78%;
+  image-rendering: pixelated;
+}
+
+.brand-kicker {
+  margin: 0 0 6px;
+  color: var(--accent-soft);
+  font-size: clamp(10px, 0.86vw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+#headline {
+  font-size: clamp(28px, 4vw, 58px);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.subline {
+  margin-top: clamp(4px, 0.7vh, 7px);
+  color: #c8ced7;
+  letter-spacing: 0.025em;
+}
+
+/* ── 首页：只保留游戏的开始界面 ───────────────────────────── */
+
+.overlay {
+  background: rgba(6, 9, 13, 0.66);
+}
+
+.overlay[data-state="idle"] {
+  align-items: center;
+  padding-top: clamp(90px, 12vh, 134px);
+  background:
+    radial-gradient(ellipse at 50% 56%, rgba(7, 10, 15, 0.2) 0%, rgba(7, 10, 15, 0.46) 46%, rgba(7, 10, 15, 0.78) 100%);
+}
+
+.overlay[data-state="paused"],
+.overlay[data-state="over"] {
+  background: rgba(6, 9, 13, 0.72);
+}
+
+.overlay:not([data-state="idle"]) .idle-only {
+  display: none !important;
+}
+
+.overlay[data-state="idle"] .overlay-content {
+  max-width: min(780px, 92vw);
+}
+
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 13px;
+  color: var(--accent-soft);
+  font-size: clamp(10px, 0.92vw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+}
+
+.hero-kicker__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  box-shadow: 9px 0 0 rgba(245, 185, 66, 0.35);
+  margin-right: 9px;
+}
+
+.overlay[data-state="idle"] .overlay-title {
+  margin-bottom: clamp(14px, 1.8vh, 20px);
+  font-size: clamp(42px, 6vw, 86px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.34),
+    0 0 44px rgba(245, 185, 66, 0.12);
+}
+
+.overlay[data-state="idle"] #overlayDesc {
+  display: none;
+}
+
+.web-start-hint {
+  margin: 0 0 18px;
+  color: #eef0f4;
+  font-size: clamp(14px, 1.35vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+.web-start-hint kbd {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 2px 10px 3px;
+  color: var(--accent-soft);
+  background: rgba(11, 13, 16, 0.82);
+  border: 1px solid rgba(245, 185, 66, 0.48);
+  font: inherit;
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  vertical-align: 1px;
+}
+
+.web-start-hint__click {
+  color: var(--accent-soft);
+  border-bottom: 1px dashed rgba(245, 185, 66, 0.55);
+}
+
+.overlay[data-state="idle"] .overlay-controls {
+  display: inline-block;
+  max-width: min(720px, 88vw);
+  margin: 0 auto;
+  padding: 9px 14px;
+  color: #c5ccd6;
+  background: rgba(9, 13, 19, 0.68);
+  font-size: clamp(11px, 0.92vw, 13px);
+  letter-spacing: 0.01em;
+  line-height: 1.7;
+  opacity: 1;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.hero-tags span {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px 6px 9px;
+  color: #d5dbe4;
+  background: rgba(244, 242, 236, 0.055);
+  border: 1px solid rgba(244, 242, 236, 0.09);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  line-height: 1.35;
+}
+
+.hero-tags span::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 7px;
+  background: var(--accent);
+  content: "";
+}
+
+.overlay[data-state="over"] .overlay-title {
+  color: #ff6b78;
+  font-size: clamp(38px, 5vw, 70px);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.32);
+}
+
+.overlay[data-state="over"] .overlay-desc {
+  color: #f2f4f7;
+  font-size: clamp(14px, 1.25vw, 17px);
+}
+
+.overlay[data-state="over"] .overlay-stats strong {
+  color: var(--accent-soft);
+}
+
+/* ── 设置 / 暂停 / 商店面板 ───────────────────────────────── */
+
+.menu-panel,
+.history-panel {
+  background: var(--ink-panel);
+  border-top: 2px solid rgba(245, 185, 66, 0.78);
+}
+
+.music-panel select:focus-visible,
+.music-panel input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.character-preview-wrap {
+  background: rgba(255, 255, 255, 0.025);
+  padding: 8px 0 9px;
+  margin: 6px 0 12px;
+}
+
+.skin-list {
+  margin-bottom: 4px;
+}
+
+/* ── 高度较小的窗口：压缩首页，不遮住游戏画面 ───────────────── */
+
+@media (max-height: 650px) {
+  .overlay[data-state="idle"] {
+    padding-top: 62px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 8px;
+  }
+
+  .overlay[data-state="idle"] .overlay-title {
+    margin-bottom: 10px;
+    font-size: clamp(38px, 9vh, 62px);
+  }
+
+  .web-start-hint {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .overlay[data-state="idle"] .overlay-controls {
+    padding: 6px 10px;
+    line-height: 1.5;
+  }
+
+  .hero-tags {
+    margin-top: 12px;
+  }
+}
+
+@media (max-height: 480px) {
+  .overlay[data-state="idle"] {
+    padding-top: 30px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .overlay[data-state="idle"] .overlay-title {
+    margin-bottom: 8px;
+    font-size: clamp(32px, 10vh, 48px);
+  }
+
+  .web-start-hint {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .overlay[data-state="idle"] .overlay-controls {
+    padding: 5px 9px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .hero-tags {
+    display: none;
+  }
+}
+
+/* ── 窄屏与手机 ───────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .game-brand {
+    right: 148px;
+  }
+
+  .brand-kicker {
+    letter-spacing: 0.1em;
+  }
+}
+
+html.is-mobile .top-hint {
+  display: none;
+}
+
+html.is-mobile .brand-mark {
+  width: 42px;
+  height: 42px;
+}
+
+html.is-mobile #headline {
+  font-size: clamp(26px, 4vw, 38px);
+}
+
+html.is-mobile .subline {
+  font-size: clamp(11px, 1.4vw, 14px);
+}
+
+html.is-mobile .overlay[data-state="idle"] .overlay-content {
+  max-width: 72vw;
+}
+
+html.is-mobile .hero-tags {
+  display: none;
+}
+
+html.is-mobile .overlay[data-state="idle"] {
+  padding-top: 34px;
+}
+
+html.is-mobile .overlay[data-state="idle"] .overlay-title {
+  font-size: clamp(32px, 9vh, 52px);
+  margin-bottom: 9px;
+}
+
+html.is-mobile .web-start-hint {
+  margin-bottom: 9px;
+  font-size: clamp(12px, 2.2vw, 15px);
+}
+
+html.is-mobile .overlay[data-state="idle"] .overlay-controls {
+  display: none;
+}
+
+html.is-mobile .game[data-state="idle"] .inventory {
+  top: 110px;
+  transform: none;
+}

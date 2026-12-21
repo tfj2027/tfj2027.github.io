@@ -1,0 +1,38 @@
+#webpage-home-curtain {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  transform: translateZ(0) !important;
+  will-change: opacity !important;
+  transition: opacity 800ms cubic-bezier(0.22, 0.8, 0.24, 1) !important;
+}
+
+#webpage-home-curtain[data-theme="dark"] {
+  background: #0b0d10 !important;
+}
+
+#webpage-home-curtain[data-theme="light"] {
+  background: #f4f1e9 !important;
+}
+
+#webpage-home-curtain.is-leaving {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #webpage-home-curtain {
+    transition-duration: 1ms !important;
+  }
+}
