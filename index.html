@@ -8,30 +8,6 @@
     <meta name="description" content="离线恐 先锋 网页版">
     <title>离线恐龙-先锋 网页版</title>
     <link rel="stylesheet" href="offline.css">
-    <style>
-      /* 手机端自动强制横屏：整体旋转 90°，并交换布局宽高 */
-      html.force-landscape,
-      html.force-landscape body {
-        overflow: hidden !important;
-      }
-      html.force-landscape body {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100vh !important;
-        width: 100dvh !important;
-        height: 100vw !important;
-        height: 100dvw !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform-origin: 0 0 !important;
-        transform: translateX(100vw) rotate(90deg) !important;
-      }
-      /* 不再提示“请横屏游玩” */
-      #rotateDevice {
-        display: none !important;
-      }
-    </style>
   </head>
   <body>
     <div class="top-actions" id="topActions" role="group" aria-label="页面设置">
@@ -398,173 +374,134 @@
         var isTouchLarge = (navigator.maxTouchPoints > 1) && (Math.min(screen.width, screen.height) < 900);
         var isMobile = isMobileUA || isTouchLarge;
 
-        /* ------- 状态 ------- */
-        var forcedLandscape = false;      // 是否已应用 CSS 强制横屏
-        var savedW = 0, savedH = 0;       // 强制横屏前的真实视口尺寸
-        var orientationLocked = false;    // 系统级横屏是否已锁定（全屏 + lock 成功）
+        var gestureHandled = false;
+        var landscapeLocked = false;
 
-        /* ------- 强制横屏（CSS 旋转 + 重写 innerWidth/innerHeight）------- */
-        function applyForceLandscape() {
-          if (forcedLandscape) return;
-          if (!isMobile) return;
-          if (window.innerHeight <= window.innerWidth) return; // 真实视口已经是横屏
-
-          savedW = window.innerWidth;
-          savedH = window.innerHeight;
-
-          root.classList.add('force-landscape');
-
-          // 让游戏脚本读到“横屏”的宽高（宽=竖屏高，高=竖屏宽）
+        function isLandscape() {
           try {
-            Object.defineProperty(window, 'innerWidth', {
-              configurable: true,
-              get: function () { return savedH; }
-            });
-            Object.defineProperty(window, 'innerHeight', {
-              configurable: true,
-              get: function () { return savedW; }
-            });
+            if (screen.orientation && typeof screen.orientation.type === 'string') {
+              return screen.orientation.type.indexOf('landscape') === 0;
+            }
           } catch (e) {}
-
-          try {
-            Object.defineProperty(root, 'clientWidth', {
-              configurable: true,
-              get: function () { return savedH; }
-            });
-            Object.defineProperty(root, 'clientHeight', {
-              configurable: true,
-              get: function () { return savedW; }
-            });
-          } catch (e) {}
-
-          forcedLandscape = true;
-
-          // 触发 resize，让游戏重新按横屏尺寸布局
-          setTimeout(function () {
-            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
-          }, 30);
+          return window.innerWidth > window.innerHeight;
         }
 
-        function removeForceLandscape() {
-          if (!forcedLandscape) return;
-
-          root.classList.remove('force-landscape');
-
-          try { delete window.innerWidth; } catch (e) {}
-          try { delete window.innerHeight; } catch (e) {}
-          try { delete root.clientWidth; } catch (e) {}
-          try { delete root.clientHeight; } catch (e) {}
-
-          forcedLandscape = false;
-
-          setTimeout(function () {
-            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
-          }, 30);
+        function showRotateHint() {
+          var el = doc.getElementById('rotateDevice');
+          if (el) el.hidden = false;
         }
 
-        /* ------- 全屏 + 锁定横屏 ------- */
-        function isFullscreen() {
-          return !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        function hideRotateHint() {
+          var el = doc.getElementById('rotateDevice');
+          if (el) el.hidden = true;
         }
 
+        /* ------- 真正切横屏：系统级 orientation lock ------- */
         function lockLandscape() {
           if (!isMobile) return;
-          try {
-            if (screen.orientation && screen.orientation.lock) {
+
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            try {
               var p = screen.orientation.lock('landscape');
               if (p && typeof p.then === 'function') {
                 p.then(function () {
-                  // 系统已旋转为横屏，撤掉 CSS 强制旋转
-                  orientationLocked = true;
-                  removeForceLandscape();
+                  landscapeLocked = true;
+                  hideRotateHint();
                 }, function () {
-                  // 锁定失败，保留 CSS 强制横屏
+                  // 系统拒绝锁定横屏（如 iOS Safari），保留原提示
+                  if (!isLandscape()) showRotateHint();
                 });
               } else {
-                orientationLocked = true;
-                removeForceLandscape();
+                landscapeLocked = true;
+                hideRotateHint();
               }
-            }
-          } catch (e) {}
+              return;
+            } catch (e) {}
+          }
+
+          // 不支持 orientation.lock
+          if (!isLandscape()) showRotateHint();
+        }
+
+        /* ------- 全屏 ------- */
+        function isFullscreen() {
+          return !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
         }
 
         function enterFullscreen() {
           if (isFullscreen()) {
             lockLandscape();
-            return true;
+            return;
           }
-          var fn = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+
+          var fn = root.requestFullscreen
+            || root.webkitRequestFullscreen
+            || root.mozRequestFullScreen
+            || root.msRequestFullscreen;
+
           if (!fn) {
+            // 不支持全屏，直接尝试锁横屏
             lockLandscape();
-            return false;
+            return;
           }
+
           try {
             var result = fn.call(root);
             if (result && typeof result.then === 'function') {
-              result.then(lockLandscape, lockLandscape);
+              result.then(function () {
+                // 全屏成功，进入 fullscreenchange 也会再次触发 lockLandscape
+                lockLandscape();
+              }, function () {
+                // 全屏被拒绝，仍尝试锁横屏（部分浏览器允许）
+                lockLandscape();
+              });
             } else {
-              lockLandscape();
+              setTimeout(lockLandscape, 80);
             }
-            return true;
           } catch (e) {
             lockLandscape();
-            return false;
           }
         }
 
+        /* ------- 一次点击只触发一次 ------- */
         function onGesture() {
-          var ok = enterFullscreen();
-          if (ok) {
-            doc.removeEventListener('pointerdown', onGesture, true);
-            doc.removeEventListener('touchstart', onGesture, true);
-            doc.removeEventListener('click', onGesture, true);
-          }
+          if (gestureHandled) return;
+          gestureHandled = true;
+          enterFullscreen();
         }
 
-        doc.addEventListener('pointerdown', onGesture, true);
-        doc.addEventListener('touchstart', onGesture, true);
         doc.addEventListener('click', onGesture, true);
+        doc.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+        doc.addEventListener('pointerdown', onGesture, true);
 
-        /* ------- 初始化：手机竖屏时自动强制横屏 ------- */
-        function initOrientation() {
-          if (!isMobile) return;
-
-          var mq = window.matchMedia ? window.matchMedia('(orientation: portrait)') : null;
-
-          function check() {
-            if (orientationLocked) {
-              removeForceLandscape();
-              return;
-            }
-            var portrait = mq ? mq.matches : (window.innerHeight > window.innerWidth);
-            if (portrait) {
-              applyForceLandscape();
-            } else {
-              removeForceLandscape();
-            }
+        /* ------- 全屏状态变化：进入后锁横屏；退出后允许再次点击 ------- */
+        doc.addEventListener('fullscreenchange', function () {
+          if (isFullscreen()) {
+            lockLandscape();
+          } else {
+            landscapeLocked = false;
+            gestureHandled = false;
           }
-
-          check();
-
-          if (mq) {
-            if (mq.addEventListener) mq.addEventListener('change', check);
-            else if (mq.addListener) mq.addListener(check);
+        });
+        doc.addEventListener('webkitfullscreenchange', function () {
+          if (isFullscreen()) {
+            lockLandscape();
+          } else {
+            landscapeLocked = false;
+            gestureHandled = false;
           }
+        });
 
-          window.addEventListener('orientationchange', function () {
-            setTimeout(check, 200);
-          });
-
-          // 退出全屏后，系统横屏锁定失效，重新应用 CSS 强制横屏
-          doc.addEventListener('fullscreenchange', function () {
-            if (!isFullscreen()) {
-              orientationLocked = false;
-              setTimeout(check, 100);
+        /* ------- 用户手动旋转到横屏时隐藏提示 ------- */
+        window.addEventListener('orientationchange', function () {
+          setTimeout(function () {
+            if (isLandscape()) hideRotateHint();
+            else if (landscapeLocked === false && isMobile) {
+              // 仍然是竖屏且未锁定，显示提示
+              showRotateHint();
             }
-          });
-        }
-
-        initOrientation();
+          }, 200);
+        });
       })();
     </script>
   </body>
