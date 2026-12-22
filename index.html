@@ -5,45 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" id="themeColorMeta" content="#0b0d10">
-    <meta name="description" content="离线恐 先锋 网页版">
+    <meta name="description" content="小恐龙跑酷网页版">
     <title>离线恐龙-先锋 网页版</title>
     <link rel="stylesheet" href="offline.css">
-    <style>
-      /* 强制隐藏“请横屏游玩”遮罩 */
-      #rotateDevice {
-        display: none !important;
-      }
-
-      /* 手机竖屏且系统无法锁定横屏时：整体旋转 90° 并交换宽高，按横屏真实尺寸布局 */
-      html.force-landscape,
-      html.force-landscape body {
-        overflow: hidden !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      html.force-landscape body {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100vh !important;
-        width: 100dvh !important;
-        height: 100vw !important;
-        height: 100dvw !important;
-        transform-origin: 0 0 !important;
-        transform: translateX(100vw) rotate(90deg) !important;
-      }
-      html.force-landscape .screen,
-      html.force-landscape .game,
-      html.force-landscape .game-viewport,
-      html.force-landscape #gameCanvas,
-      html.force-landscape #gameOverlay,
-      html.force-landscape .mobile-controls {
-        width: 100% !important;
-        height: 100% !important;
-        max-width: none !important;
-        max-height: none !important;
-      }
-    </style>
   </head>
   <body>
     <div class="top-actions" id="topActions" role="group" aria-label="页面设置">
@@ -249,7 +213,7 @@
           <div class="game-brand" id="gameBrand">
             <div class="game-brand__main">
               <div class="game-brand__copy">
-                <h1 id="headline">离线恐龙 先锋</h1>
+                <h1 id="headline">小恐龙跑酷</h1>
                 <p class="subline">DINO RUN · 网页版</p>
               </div>
             </div>
@@ -364,7 +328,7 @@
             <div class="overlay-content">
               <p class="overlay-title" id="overlayTitle">开始奔跑</p>
               <p class="overlay-desc" id="overlayDesc">按空格或点击画面开始游戏</p>
-              <p class="overlay-desc overlay-controls" id="overlayControls">↑ 二段跳 · S 空中速坠 / 地面下蹲 · E / 滚轮 换武器 · V 手动召唤 · Esc 菜单 鼠标,触摸点击屏幕攻击 点击物品栏选择物品</p>
+              <p class="overlay-desc overlay-controls" id="overlayControls">↑ 二段跳 · S 空中速坠 / 地面下蹲 · E / 滚轮 换武器 · V 手动召唤 · Esc 菜单</p>
               <div class="overlay-stats" id="overlayStats" hidden>
                 <div>
                   <span>本局</span>
@@ -388,237 +352,17 @@
     <div class="rotate-device" id="rotateDevice" hidden aria-live="polite">
       <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4"><rect x="17" y="5" width="14" height="38"/><path d="M5 24h8M31 24h12"/></g></svg>
       <strong>请横屏游玩</strong>
-      <span>旋转手机 保持最佳游戏体验</span>
+      <span>旋转手机，保持最佳游戏体验</span>
     </div>
 
     <noscript>
-      <p class="noscript-note">需要启用 JavaScript 才能游玩 离线恐龙先锋</p>
+      <p class="noscript-note">需要启用 JavaScript 才能玩小恐龙跑酷。</p>
     </noscript>
 
     <script src="game-visuals.js"></script>
     <script src="audio.js"></script>
     <script src="game.js"></script>
     <script src="web-app.js"></script>
-    <script>
-      (function () {
-        var doc = document;
-        var root = doc.documentElement;
-
-        /* ------- 手机 UA 检测 ------- */
-        var ua = navigator.userAgent || '';
-        var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|Windows Phone|webOS|BlackBerry|Opera Mini|IEMobile/i.test(ua);
-        var isTouchLarge = (navigator.maxTouchPoints > 1) && (Math.min(screen.width, screen.height) < 900);
-        var isMobile = isMobileUA || isTouchLarge;
-
-        var forcedLandscape = false;
-        var savedW = 0, savedH = 0;
-        var systemLandscape = false;
-
-        /* ------- 拦截 getBoundingClientRect，强制横屏时交换宽高，防止画面被拉长 ------- */
-        if (!Element.prototype.__origGetBoundingClientRect) {
-          Element.prototype.__origGetBoundingClientRect = Element.prototype.getBoundingClientRect;
-          Element.prototype.getBoundingClientRect = function () {
-            var r = this.__origGetBoundingClientRect();
-            if (root.classList.contains('force-landscape')) {
-              return {
-                x: r.x,
-                y: r.y,
-                left: r.left,
-                top: r.top,
-                width: r.height,
-                height: r.width,
-                right: r.right,
-                bottom: r.bottom
-              };
-            }
-            return r;
-          };
-        }
-
-        function isRealLandscape() {
-          try {
-            if (screen.orientation && typeof screen.orientation.type === 'string') {
-              return screen.orientation.type.indexOf('landscape') === 0;
-            }
-          } catch (e) {}
-          return window.innerWidth > window.innerHeight;
-        }
-
-        /* ------- 应用 CSS 横屏（竖屏时立即生效，隐藏“请横屏游玩”） ------- */
-        function applyForceLandscape() {
-          if (forcedLandscape || !isMobile) return;
-          if (window.innerHeight <= window.innerWidth) return;
-
-          savedW = window.innerWidth;
-          savedH = window.innerHeight;
-
-          root.classList.add('force-landscape');
-
-          try {
-            Object.defineProperty(window, 'innerWidth', {
-              configurable: true,
-              get: function () { return savedH; }
-            });
-            Object.defineProperty(window, 'innerHeight', {
-              configurable: true,
-              get: function () { return savedW; }
-            });
-          } catch (e) {}
-
-          try {
-            Object.defineProperty(root, 'clientWidth', {
-              configurable: true,
-              get: function () { return savedH; }
-            });
-            Object.defineProperty(root, 'clientHeight', {
-              configurable: true,
-              get: function () { return savedW; }
-            });
-          } catch (e) {}
-
-          forcedLandscape = true;
-
-          setTimeout(function () {
-            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
-          }, 30);
-        }
-
-        function removeForceLandscape() {
-          if (!forcedLandscape) return;
-
-          root.classList.remove('force-landscape');
-
-          try { delete window.innerWidth; } catch (e) {}
-          try { delete window.innerHeight; } catch (e) {}
-          try { delete root.clientWidth; } catch (e) {}
-          try { delete root.clientHeight; } catch (e) {}
-
-          forcedLandscape = false;
-
-          setTimeout(function () {
-            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
-          }, 30);
-        }
-
-        /* ------- 全屏 ------- */
-        function isFullscreen() {
-          return !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
-        }
-
-        /* ------- 系统横屏锁定 ------- */
-        function lockLandscape() {
-          if (!isMobile) return;
-
-          if (screen.orientation && typeof screen.orientation.lock === 'function') {
-            try {
-              var p = screen.orientation.lock('landscape');
-              if (p && typeof p.then === 'function') {
-                p.then(function () {
-                  systemLandscape = true;
-                  if (isRealLandscape()) removeForceLandscape();
-                }, function () {
-                  systemLandscape = false;
-                  if (!isRealLandscape()) applyForceLandscape();
-                });
-              } else {
-                systemLandscape = true;
-                if (isRealLandscape()) removeForceLandscape();
-              }
-              return;
-            } catch (e) {}
-          }
-
-          if (!isRealLandscape()) applyForceLandscape();
-        }
-
-        /* ------- 点击屏幕进入全屏并横屏 ------- */
-        function enterFullscreen() {
-          if (isFullscreen()) {
-            lockLandscape();
-            return;
-          }
-
-          var targets = [root, doc.body, doc.getElementById('gamePanel')];
-
-          for (var i = 0; i < targets.length; i++) {
-            var el = targets[i];
-            if (!el) continue;
-            var fn = el.requestFullscreen
-              || el.webkitRequestFullscreen
-              || el.mozRequestFullScreen
-              || el.msRequestFullscreen;
-            if (!fn) continue;
-
-            try {
-              var result = fn.call(el);
-              if (result && typeof result.then === 'function') {
-                result.then(function () {
-                  lockLandscape();
-                }, function () {
-                  lockLandscape();
-                });
-              } else {
-                setTimeout(lockLandscape, 50);
-              }
-              return;
-            } catch (e) {}
-          }
-
-          // 浏览器不支持全屏时，仍然保持横屏
-          lockLandscape();
-        }
-
-        function onUserGesture() {
-          if (isFullscreen()) {
-            if (!systemLandscape) lockLandscape();
-            return;
-          }
-          enterFullscreen();
-        }
-
-        // 只用 click / touchend，避免 pointerdown 提前触发导致浏览器拒绝全屏后 click 被挡掉
-        doc.addEventListener('click', onUserGesture, true);
-        doc.addEventListener('touchend', onUserGesture, { capture: true, passive: true });
-
-        /* ------- 全屏变化：进入后锁横屏，退出后允许再次点击进入 ------- */
-        function onFullscreenChange() {
-          if (isFullscreen()) {
-            lockLandscape();
-          } else {
-            systemLandscape = false;
-            setTimeout(function () {
-              if (isMobile && !isRealLandscape()) applyForceLandscape();
-            }, 100);
-          }
-        }
-
-        doc.addEventListener('fullscreenchange', onFullscreenChange);
-        doc.addEventListener('webkitfullscreenchange', onFullscreenChange);
-
-        /* ------- 方向变化：真横屏时撤掉 CSS 旋转；竖屏时自动应用横屏 ------- */
-        window.addEventListener('orientationchange', function () {
-          setTimeout(function () {
-            if (isRealLandscape()) {
-              removeForceLandscape();
-            } else if (isMobile) {
-              applyForceLandscape();
-            }
-          }, 150);
-        });
-
-        window.addEventListener('resize', function () {
-          if (isRealLandscape()) {
-            removeForceLandscape();
-          } else if (isMobile) {
-            applyForceLandscape();
-          }
-        });
-
-        /* ------- 进入页面立即自动横屏（不显示“请横屏游玩”） ------- */
-        if (isMobile && !isRealLandscape()) {
-          applyForceLandscape();
-        }
-      })();
-    </script>
   </body>
 </html>
+进入后直接横屏点击点击屏幕进入全屏 除现有批注之外，不要添加额外的批注
