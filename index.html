@@ -213,7 +213,7 @@
           <div class="game-brand" id="gameBrand">
             <div class="game-brand__main">
               <div class="game-brand__copy">
-                <h1 id="headline">小恐龙跑酷</h1>
+                <h1 id="headline">离线恐龙 先锋</h1>
                 <p class="subline">DINO RUN · 网页版</p>
               </div>
             </div>
@@ -328,7 +328,7 @@
             <div class="overlay-content">
               <p class="overlay-title" id="overlayTitle">开始奔跑</p>
               <p class="overlay-desc" id="overlayDesc">按空格或点击画面开始游戏</p>
-              <p class="overlay-desc overlay-controls" id="overlayControls">↑ 二段跳 · S 空中速坠 / 地面下蹲 · E / 滚轮 换武器 · V 手动召唤 · Esc 菜单</p>
+              <p class="overlay-desc overlay-controls" id="overlayControls">↑ 二段跳 · S 空中速坠 / 地面下蹲 · E / 滚轮 换武器 · V 手动召唤 · Esc 菜单 鼠标,触摸点击屏幕攻击 点击物品栏选择物品</p>
               <div class="overlay-stats" id="overlayStats" hidden>
                 <div>
                   <span>本局</span>
@@ -352,16 +352,71 @@
     <div class="rotate-device" id="rotateDevice" hidden aria-live="polite">
       <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4"><rect x="17" y="5" width="14" height="38"/><path d="M5 24h8M31 24h12"/></g></svg>
       <strong>请横屏游玩</strong>
-      <span>旋转手机，保持最佳游戏体验</span>
+      <span>旋转手机 保持最佳游戏体验</span>
     </div>
 
     <noscript>
-      <p class="noscript-note">需要启用 JavaScript 才能玩小恐龙跑酷。</p>
+      <p class="noscript-note">需要启用 JavaScript 才能游玩 离线恐龙先锋</p>
     </noscript>
 
     <script src="game-visuals.js"></script>
     <script src="audio.js"></script>
     <script src="game.js"></script>
     <script src="web-app.js"></script>
+    <script>
+      (function () {
+        var doc = document;
+        var root = doc.documentElement;
+
+        function lockLandscape() {
+          try {
+            if (screen.orientation && screen.orientation.lock) {
+              var p = screen.orientation.lock('landscape');
+              if (p && p.catch) { p.catch(function () {}); }
+            }
+          } catch (e) {}
+        }
+
+        function isFullscreen() {
+          return !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        }
+
+        function enterFullscreen() {
+          if (isFullscreen()) {
+            lockLandscape();
+            return true;
+          }
+          var el = root;
+          var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+          if (!fn) {
+            lockLandscape();
+            return false;
+          }
+          try {
+            var result = fn.call(el);
+            if (result && typeof result.then === 'function') {
+              result.then(lockLandscape, function () {});
+            } else {
+              lockLandscape();
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function onGesture() {
+          if (enterFullscreen()) {
+            doc.removeEventListener('pointerdown', onGesture, true);
+            doc.removeEventListener('touchstart', onGesture, true);
+            doc.removeEventListener('click', onGesture, true);
+          }
+        }
+
+        doc.addEventListener('pointerdown', onGesture, true);
+        doc.addEventListener('touchstart', onGesture, true);
+        doc.addEventListener('click', onGesture, true);
+      })();
+    </script>
   </body>
 </html>
